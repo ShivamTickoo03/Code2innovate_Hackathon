@@ -1,0 +1,185 @@
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Arial;
+background:#050816;
+color:white;
+}
+
+.container{
+display:flex;
+height:100vh;
+overflow:hidden;
+}
+
+.sidebar{
+width:200px;
+height:100vh;
+background:#020617;
+display:flex;
+flex-direction:column;
+align-items:flex-start;
+padding:12px;
+transition:width .3s ease;
+box-shadow:0 0 15px #38bdf8;
+flex-shrink:0;
+}
+
+.sidebar.collapsed{
+width:60px;
+}
+
+.toggle{
+background:none;
+border:none;
+color:white;
+font-size:22px;
+cursor:pointer;
+margin-bottom:15px;
+align-self:flex-start;
+}
+
+.nav{
+display:flex;
+align-items:center;
+gap:10px;
+font-size:18px;
+padding:10px;
+width:100%;
+cursor:pointer;
+border-radius:8px;
+overflow:hidden;
+white-space:nowrap;
+}
+
+.nav:hover{
+background:#0f172a;
+}
+
+.content{
+flex:1;
+padding:15px;
+overflow-y:auto;
+}
+
+section{
+margin-top:10px;
+}
+
+.tab{display:none}
+.tab.active{display:block}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+gap:15px;
+}
+
+.card{
+background:#0f172a;
+padding:15px;
+border-radius:12px;
+box-shadow:0 0 10px #38bdf8;
+text-align:center;
+font-size:18px;
+}
+
+input,select,button{
+padding:8px;
+margin:5px;
+border-radius:6px;
+border:none;
+}
+
+button{
+background:#22c55e;
+font-weight:bold;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+td,th{
+border:1px solid #38bdf8;
+padding:8px;
+text-align:center;
+}
+
+canvas{
+width:100% !important;
+max-width:450px;
+height:280px !important;
+margin:15px auto;
+display:block;
+}
+
+.block{
+background:#0f172a;
+padding:12px;
+margin:10px 0;
+border-radius:10px;
+box-shadow:0 0 10px #38bdf8;
+}
+
+.nav span{
+margin-left:8px;
+white-space:nowrap;
+}
+
+.nav{
+display:flex;
+align-items:center;
+overflow:hidden;
+}
+
+.sidebar{
+transition: width .3s ease;
+}
+
+.nav span{
+transition:opacity .15s ease;
+}
+
+.sidebar.collapsed .nav span{
+display:none;
+}
+
+.graph-zone{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+justify-content:center;
+align-items:center;
+min-height:300px;
+}
+
+.graph-zone{
+min-height:420px;
+}
+
+canvas{
+max-width:400px;
+height:300px !important;
+}
+
+.tab h1{
+margin-bottom:15px;
+}
+
+.graph-zone{
+margin-top:10px;
+}
+
+.sidebar.collapsed .nav span{
+opacity:0;
+pointer-events:none;
+}

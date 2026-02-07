@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ChainFund Web3 Finance</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dark">
+
+<div class="container">
+
+<div id="sidebar" class="sidebar collapsed">
+<button class="toggle" onclick="toggleSidebar()">☰</button>
+
+<div class="nav" onclick="showTab('transactions')">📄 <span>Transactions</span></div>
+<div class="nav" onclick="showTab('dashboard')">📊 <span>Dashboard</span></div>
+<div class="nav" onclick="showTab('blockchain')">⛓ <span>Blockchain</span></div>
+<div class="nav" onclick="showTab('insights')">🧠 <span>Insights</span></div>
+</div>
+
+<div class="content">
+
+<!-- GRAPHS ALWAYS VISIBLE -->
+<div class="graph-zone">
+<canvas id="barChart"></canvas>
+<canvas id="pieChart"></canvas>
+</div>
+
+<section id="transactions" class="tab active">
+<h1>Transactions</h1>
+
+<select id="category">
+<option>Food</option>
+<option>Rent</option>
+<option>Travel</option>
+<option>Bills</option>
+<option>Other</option>
+</select>
+
+<input id="amount" type="number" placeholder="Amount">
+
+<button onclick="send('income')">Add Income</button>
+<button onclick="send('expense')">Add Expense</button>
+<button onclick="resetAll()">Reset</button>
+
+<table>
+<tr><th>Type</th><th>Category</th><th>Amount</th><th>❌</th></tr>
+<tbody id="table"></tbody>
+</table>
+</section>
+
+<section id="dashboard" class="tab">
+<h1>Dashboard</h1>
+
+<div class="cards">
+<div class="card">Income ₹<span id="income">0</span></div>
+<div class="card">Expenses ₹<span id="expenses">0</span></div>
+<div class="card">Savings ₹<span id="savings">0</span></div>
+<div class="card">Score <span id="score">0</span></div>
+<div class="card">Risk <span id="risk">-</span></div>
+<div class="card">Loan ₹<span id="loan">0</span></div>
+</div>
+
+<p id="alert"></p>
+</section>
+
+<section id="blockchain" class="tab">
+<h1>Blockchain Ledger</h1>
+<div id="blocks"></div>
+</section>
+
+<section id="insights" class="tab">
+<h1>Insights</h1>
+<p>AI financial intelligence coming soon 🚀</p>
+</section>
+
+</div>
+</div>
+
+<script>
+let barChart,pieChart
+
+function toggleSidebar(){
+sidebar.classList.toggle("collapsed")
+}
+
+function showTab(id){
+document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"))
+document.getElementById(id).classList.add("active")
+if(id==="blockchain") loadChain()
+}
+
+function send(type){
+fetch('/add',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+type,
+amount:Number(amount.value),
+category:category.value
+})
+}).then(r=>r.json()).then(update)
+}
+
+function resetAll(){
+fetch('/reset',{method:'POST'}).then(r=>r.json()).then(update)
+}
+
+function removeItem(i){
+fetch('/delete',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({index:i})
+}).then(r=>r.json()).then(update)
+}
+
+function update(d){
+income.textContent=d.income
+expenses.textContent=d.expenses
+savings.textContent=d.savings
+score.textContent=d.score
+risk.textContent=d.risk
+loan.textContent=d.loan
+alert.textContent=d.alert
+
+table.innerHTML=d.history.map((t,i)=>`
+<tr>
+<td>${t.type}</td>
+<td>${t.category||"-"}</td>
+<td>₹${t.amount}</td>
+<td><button onclick="removeItem(${i})">❌</button></td>
+</tr>`).join("")
+
+function createBar(i,e){
+barChart=new Chart(barEl,{
+type:"bar",
+data:{labels:["Income","Expenses"],datasets:[{data:[i,e]}]}
+})
+}
+
+drawBar(d.income,d.expenses)
+drawPie(d.history)
+}
+
+function drawBar(i,e){
+if(barChart){
+    barChart.data.datasets[0].data = [i,e]
+    barChart.update()
+}else{
+    createBar(i,e)
+}
+}
+function createBar(i,e){
+barChart=new Chart(barEl,{
+type:"bar",
+data:{labels:["Income","Expenses"],datasets:[{data:[i,e]}]}
+})
+}
+
+function drawPie(hist){
+const cats={}
+hist.forEach(t=>{
+if(t.type==="expense"){
+cats[t.category]=(cats[t.category]||0)+t.amount
+}
+})
+
+if(pieChart){
+pieChart.data.labels = Object.keys(cats)
+pieChart.data.datasets[0].data = Object.values(cats)
+pieChart.update()
+}else{
+createPie(cats)
+}
+}
+function createPie(cats){
+pieChart=new Chart(pieEl,{
+type:"pie",
+data:{
+labels:Object.keys(cats),
+datasets:[{data:Object.values(cats)}]
+}
+})
+}
+
+
+function loadChain(){
+fetch('/blockchain')
+.then(r=>r.json())
+.then(data=>{
+blocks.innerHTML=data.map(b=>`
+<div class="block">
+<b>#${b.index}</b><br>
+Hash: ${b.hash.slice(0,20)}...<br>
+Prev: ${b.prev_hash.slice(0,20)}...<br>
+Time: ${new Date(b.timestamp*1000).toLocaleString()}<br>
+Tx: ${JSON.stringify(b.data)}
+</div>`).join("")
+})
+}
+
+const barEl=document.getElementById("barChart")
+const pieEl=document.getElementById("pieChart")
+</script>
+
+</body>
+</html>
